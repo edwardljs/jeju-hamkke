@@ -155,7 +155,7 @@ async function build() {
   sky = hM(scene, renderer, XR_LITE), await Cc(40, "한라산을 세우고 있어요"), uM(scene, e, Q.step, XR_LITE), ocean = dM(scene, i, Q.ocean, XR_LITE), await Cc(55, "나무를 심고 있어요"), veg = yM(scene, Q), await Cc(80, "돌담을 쌓고 있어요"), st = bM(scene), animals = PM(scene), extras = createExtras(scene, st, animals, XR_LITE, {
     free: freeSpot
   });
-  buildLaunch(), buildMoon();
+  buildLaunch(), buildMoon(), buildTransit();
   for (let t of extras.chests) chestsOpen.includes(t.id) && openChest(t, true);
   for (let t of extras.caves) caveProg[t.id]?.done && openChest(t.chest, true);
   world.trees = veg.trees, world.solids = st.solids, world.boxes = st.boxes, nA(), XR_LITE && (camera.far = 260, camera.updateProjectionMatrix(), scene.fog.density = BASE_FOG, sky.dome.scale.setScalar(0.06)), XR_LITE && scene.traverse(t => {
@@ -365,7 +365,7 @@ addEventListener("keydown", i => {
     i.preventDefault(), standUp();
     return;
   }
-  keys.add(i.code), i.code === "Space" && (i.preventDefault(), i.repeat || (jumpPress = true)), i.code === "KeyV" && QM(settings.view === "tp" ? "fp" : "tp"), i.code === "KeyE" && useNearest(), i.code === "KeyC" && !i.repeat && toggleDive(), i.code === "KeyR" && !i.repeat && quickRide(), i.code === "KeyM" && openMap(), i.code === "KeyB" && openBook(), i.code === "KeyI" && openBag(), i.code === "KeyT" && openStudy(), i.code === "KeyN" && toggleMute();
+  keys.add(i.code), i.code === "Space" && (i.preventDefault(), i.repeat || (jumpPress = true)), i.code === "KeyV" && QM(settings.view === "tp" ? "fp" : "tp"), i.code === "KeyE" && useNearest(), i.code === "KeyC" && !i.repeat && toggleDive(), i.code === "KeyR" && !i.repeat && quickRide(), i.code === "KeyM" && openMap(), i.code === "KeyB" && openBook(), i.code === "KeyI" && openBag(), i.code === "KeyT" && openStudy(), i.code === "KeyN" && toggleMute(), i.code === "KeyQ" && !i.repeat && toggleTalk(), me?.trip?.k === "bal" && !i.repeat && ({ KeyF: 1, KeyG: 2, KeyH: 3 })[i.code] && balMode({ KeyF: 1, KeyG: 2, KeyH: 3 }[i.code]);
   let e = {
     Digit1: "wave",
     Digit2: "jump",
@@ -421,7 +421,7 @@ var stick = {
     let t = $("#diveBtn"),
       n = () => keys.delete("KeyX");
     t.addEventListener("pointerdown", s => {
-      s.preventDefault(), s.stopPropagation(), riding && RIDE_INFO[riding.kind || "horse"].fly ? keys.add("KeyX") : toggleDive();
+      s.preventDefault(), s.stopPropagation(), me?.trip || riding && RIDE_INFO[riding.kind || "horse"].fly ? keys.add("KeyX") : toggleDive();
     }), t.addEventListener("pointerup", n), t.addEventListener("pointercancel", n), t.addEventListener("pointerleave", n);
   }
 }
@@ -621,12 +621,12 @@ function endDive(i) {
   }));
 }
 function canDive() {
-  if (!me || me.seat || me.dive || extras?.room) return false;
+  if (!me || me.trip || me.seat || me.dive || extras?.room) return false;
   let i = riding ? RIDE_INFO[riding.kind || "horse"] : null;
   return (i ? !i.dive : !(me.swimming || me.waterwalk)) ? false : waterAt(me.pos.x, me.pos.z) == null && groundAt(me.pos.x, me.pos.z, me.pos.y) < -2.4;
 }
 function toggleDive() {
-  if (!started || !me || me.seat || extras?.room) return;
+  if (!started || !me || me.trip || me.seat || extras?.room) return;
   if (me.cave) {
     toast("🕳 동굴 안이에요 · 입구로 나가서 올라가요");
     return;
@@ -663,12 +663,13 @@ function updateDive(i) {
   let n = e !== 1 / 0 && (me.dive || (me.air ?? e) < e - 0.3);
   t.classList.toggle("show", n), n && ($("#airBar").style.width = Math.max(0, me.air / e * 100).toFixed(0) + "%", t.classList.toggle("low", me.air < 6));
   let s = $("#diveBtn"),
-    r = !!(riding && RIDE_INFO[riding.kind || "horse"].fly),
+    r = !!(riding && RIDE_INFO[riding.kind || "horse"].fly || me.trip?.k === "bal"),
     o = r || me.dive && !me.cave || canDive();
   s.classList.toggle("show", o && isMobile), o && (s.textContent = r ? "⬇ 아래로" : me.dive ? "⬆️ 위로" : "🤿 잠수");
 }
 var rx = 0;
 function updateMe(i, e) {
+  if (me.trip) return tripMe(i);
   if (me.seat) {
     let c = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + stick.dx,
       h = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - stick.dy;
@@ -709,7 +710,7 @@ function updateBot(i, e, t) {
   }
   if (i.chatT -= e, i.chatT <= 0 && (i.chatT = 18 + rand() * 30, me && i.pos.distanceTo(me.pos) < 25)) {
     let n = GM[Math.floor(rand() * GM.length)];
-    i.doll.say(n), logLine(i.doll.name, n, "bot");
+    i.doll.say(n);
   }
 }
 function updateNpcs(i) {
@@ -753,11 +754,12 @@ function updateCamera(i) {
     n = extras?.room,
     s = new Vec3(me.pos.x, me.pos.y + (t && !riding ? 0.55 : me.swimming ? 1.5 : 1.45) + e, me.pos.z);
   if (settings.view === "fp") {
+    me.trip && (me.doll.root.visible = false);
     camera.position.set(s.x, s.y + 0.05, s.z), camera.lookAt(s.x + Math.sin(cam.yaw + Math.PI) * Math.cos(cam.pitch), s.y + 0.05 + Math.sin(cam.pitch), s.z + Math.cos(cam.yaw + Math.PI) * Math.cos(cam.pitch)), riding || (me.yaw = cam.yaw + Math.PI);
     return;
   }
   let r = new Vec3(Math.sin(cam.yaw) * Math.cos(-cam.pitch), Math.sin(-cam.pitch), Math.cos(cam.yaw) * Math.cos(-cam.pitch)),
-    o = s.clone().addScaledVector(r, cam.dist + (riding ? 1.5 : 0) + (me.gliding ? 5 : 0));
+    o = s.clone().addScaledVector(r, cam.dist + (riding ? 1.5 : me.trip ? me.trip.k === "bal" ? 9 : me.trip.k === "mono" ? 5 : 0 : 0) + (me.gliding ? 5 : 0));
   if (n) o.x = mn.clamp(o.x, n.cx - n.w / 2 + 0.35, n.cx + n.w / 2 - 0.35), o.z = mn.clamp(o.z, n.cz - n.d / 2 + 0.35, n.cz + n.d / 2 - 0.35), o.y = mn.clamp(o.y, n.moon ? moonH(o.x, o.z) + 0.4 : ROOM_Y + 0.4, ROOM_Y + n.h - 0.3);else {
     let a = heightAt(o.x, o.z),
       l = t ? a : Math.max(a, 0.1);
@@ -887,34 +889,14 @@ function toggleMute() {
   vol.mute = !vol.mute, applyVol();
 }
 var fanfare = () => [523, 659, 784, 1046].forEach((i, e) => tone(i, 0.3, "triangle", 0.13, e * 0.11));
-function logLine(i, e, t) {
-  let n = document.createElement("div");
-  for (n.className = "line", n.innerHTML = "<b></b> <span></span>", n.querySelector("b").textContent = i, n.querySelector("b").className = t || "", n.querySelector("span").textContent = e, $("#log").appendChild(n); $("#log").children.length > 7;) $("#log").firstChild.remove();
-  setTimeout(() => n.classList.add("old"), 14e3);
-}
-function sys(i) {
-  lastSay = {
-    text: i,
-    t: performance.now()
-  };
-  let e = document.createElement("div");
-  for (e.className = "line sys", e.textContent = i, $("#log").appendChild(e); $("#log").children.length > 7;) $("#log").firstChild.remove();
-  setTimeout(() => e.classList.add("old"), 14e3);
-}
-
-var YR = 0,
-  ZR = 0;
-
+var ZR = 0;
 function doEmote(i) {
-  me.doll.emote(i), i === "jump" && me.onGround && (me.vy = 5), blip(520), $("#emotes").classList.remove("show"), net.send({
-    e: {
-      i: ++ZR,
-      k: i
-    }
-  });
+  if (!me || !started) return;
+  const n = performance.now(); if (n - lastTalk < 700) return; lastTalk = n;
+  playTalk(me.doll, i); i === "jump" && me.onGround && !me.trip && (me.vy = 5); blip(520); $("#emotes").classList.remove("show");
+  net.send({ e: { i: ++ZR, k: i } });
 }
-document.querySelectorAll("[data-emote]").forEach(i => i.addEventListener("click", () => doEmote(i.dataset.emote)));
-$("#btnEmote").addEventListener("click", () => $("#emotes").classList.toggle("show"));
+$("#btnEmote").addEventListener("click", () => toggleTalk());
 var progress = store.get("progress", {}),
   doneMap = store.get("done", {});
 for (let i of MISSIONS) progress[i.id] = progress[i.id] || 0, doneMap[i.id] = doneMap[i.id] || [];
@@ -1150,6 +1132,7 @@ var bag = Object.assign({
 function summonRide(i) {
   let e = RIDE_INFO[i];
   if (!started || !me || !bag.rides.includes(i)) return;
+  if (me.trip) return toast(me.trip.k === "bal" ? "🎈 열기구에서 내린 뒤에 불러요" : "🚝 모노레일에서 내린 뒤에 불러요");
   if (extras.room && !extras.room.moon) return toast("🚪 건물 밖에서 불러요");
   if (me.cave) return toast("🕳 동굴 밖에서 불러요");
   if (me.seat && standUp(), riding) {
@@ -1378,6 +1361,7 @@ function toast(i, e = false) {
     text: i,
     t: performance.now()
   };
+  toastAt = performance.now();
   let t = $("#toast");
   t.textContent = i, t.className = "glass" + (e ? " big" : ""), t.offsetWidth, t.classList.add("show");
 }
@@ -1663,7 +1647,7 @@ function interactables() {
       });
     }
   }
-  extraThings(i);
+  tripThings(i) || extraThings(i);
   return i;
 }
 function updateInteract() {
@@ -1821,6 +1805,10 @@ function drawMinimap(i) {
   {
     let [d, p] = c(LAUNCH.x, LAUNCH.z);
     Math.hypot(d - t / 2, p - t / 2) < t / 2 - 14 && (e.fillStyle = "#1d2640", e.strokeStyle = "#ffd23a", e.lineWidth = 3, e.beginPath(), e.arc(d, p, 14, 0, 7), e.fill(), e.stroke(), e.font = "15px Jua, sans-serif", e.fillText("🚀", d, p + 1));
+  }
+  for (let [X, Z, I, C] of transitMarks()) {
+    let [d, p] = c(X, Z);
+    Math.hypot(d - t / 2, p - t / 2) < t / 2 - 14 && (e.fillStyle = C, e.strokeStyle = "#fff", e.lineWidth = 3, e.beginPath(), e.arc(d, p, 14, 0, 7), e.fill(), e.stroke(), e.font = "15px Jua, sans-serif", e.fillText(I, d, p + 1));
   }
   if (extras) for (let u of extras.caves) {
     let [d, p] = c(u.mouth.x, u.mouth.z);
@@ -2153,9 +2141,9 @@ function drawMap() {
   }), $("#mapCount").textContent = `🗺 명소 도장 ${stamps.length} / ${SPOTS.length}`;
   let e = extras?.room && lastDoor ? lastDoor : me.pos,
     [t, n] = mapXY(e.x, e.z);
-  if ($("#meDot").style.left = t + "%", $("#meDot").style.top = n + "%", i.querySelectorAll(".friend").forEach(s => s.remove()), extras && !i.querySelector(".caveDot")) for (let s of [...extras.caves, { name: "제주 우주 발사장", mouth: LAUNCH, rocket: true }]) {
+  if ($("#meDot").style.left = t + "%", $("#meDot").style.top = n + "%", i.querySelectorAll(".friend").forEach(s => s.remove()), extras && !i.querySelector(".caveDot")) for (let s of [...extras.caves, { name: "제주 우주 발사장", mouth: LAUNCH, icon: "🚀" }, ...transitMarks().map(([x, z, icon, c, name]) => ({ name, mouth: { x, z }, icon }))]) {
     let r = document.createElement("div");
-    r.className = "caveDot", r.textContent = s.rocket ? "🚀" : "🕳", r.title = s.name, r.style.cssText = "position:absolute;transform:translate(-50%,-50%);font-size:18px;pointer-events:none;filter:drop-shadow(0 1px 2px #000a);z-index:2;background:#3a2f8acc;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid #fff";
+    r.className = "caveDot", r.textContent = s.icon || "🕳", r.title = s.name, r.style.cssText = "position:absolute;transform:translate(-50%,-50%);font-size:18px;pointer-events:none;filter:drop-shadow(0 1px 2px #000a);z-index:2;background:#3a2f8acc;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid #fff";
     let [o, a] = mapXY(s.mouth.x, s.mouth.z);
     r.style.left = o + "%", r.style.top = a + "%", i.appendChild(r);
   }
@@ -2204,6 +2192,7 @@ function ME() {
   me && r(me.pos.x, me.pos.z, 34), e.globalCompositeOperation = "source-over";
 }
 function travel(i) {
+  me.trip && endTrip();
   riding && dismount(), me.seat && standUp(), me.cave = null, me.dive && endDive(me), $("#fade").classList.add("on"), setTimeout(() => {
     let e = i.tp || i.at,
       t = e.x + 2,
@@ -2243,7 +2232,7 @@ function drawMissionBar() {
   let i = $("#missionBar");
   if (!i) return;
   let e = typeof nextGoal == "function" ? nextGoal() : null,
-    t = store.get("mbOpen", true);
+    t = store.get("mbOpen2", false);
   i.classList.toggle("closed", !t);
   let n = `<div class="mi${stamps.length >= SPOTS.length ? " done" : ""}"><i>${stamps.length >= SPOTS.length ? "✔" : "🗣"}</i>명소 이야기 듣기 ${stamps.length}/${SPOTS.length}</div>`;
   i.innerHTML = '<div class="mtitle">📒 미션 ' + MISSIONS.filter(s => progress[s.id] >= s.goal).length + "/" + MISSIONS.length + `<button class="mbTog" title="펼치기/닫기">${t ? "▲" : "▼"}</button></div>` + (t ? n : "") + MISSIONS.map(s => {
@@ -2255,7 +2244,7 @@ function drawMissionBar() {
 }
 $("#missionBar")?.addEventListener("click", i => {
   if (i.target.closest(".mbTog") || i.target.closest(".mtitle")) {
-    store.set("mbOpen", !store.get("mbOpen", true)), drawMissionBar();
+    store.set("mbOpen2", !store.get("mbOpen2", false)), drawMissionBar();
     return;
   }
   openBook();
@@ -2348,7 +2337,7 @@ var net = UM({
   SE = {
     mode: "solo"
   },
-  flagBits = () => (me?.swimming ? 2 : 0) | (riding ? 4 : 0) | (me && !me.onGround && !me.swimming && !me.gliding ? 1 : 0) | (me?.seat ? 8 : 0) | (me?.seat?.lie ? 16 : 0) | (me?.gliding ? 32 : 0) | (me?.dive ? 64 : 0),
+  flagBits = () => (me?.swimming ? 2 : 0) | (riding ? 4 : 0) | (me && !me.onGround && !me.swimming && !me.gliding ? 1 : 0) | (me?.seat || me?.trip?.k === "mono" ? 8 : 0) | (me?.seat?.lie ? 16 : 0) | (me?.gliding ? 32 : 0) | (me?.dive ? 64 : 0),
   EA = i => ({
     s: i.skin,
     o: i.outfit,
@@ -2373,7 +2362,7 @@ function syncRemotes(i) {
     if (!Array.isArray(n.p) || n.p.length !== 3 || !n.p.every(Number.isFinite)) continue;
     e.add(t.peer);
     let s = remotes.get(t.peer),
-      r = String(n.n || "여행자").slice(0, 12),
+      r = niceName(n.n),
       o = JSON.stringify(n.l || {});
     if (!s || s.lk !== o || s.name !== r) {
       s && (scene.remove(s.doll.root), s.doll.dispose(), s.horse && scene.remove(s.horse.root));
@@ -2398,21 +2387,22 @@ function syncRemotes(i) {
       neck: COSTUMES.neck[a.n] ? a.n : null,
       balloon: COSTUMES.balloon[a.b] ? a.b : null
     }), brighten(s.doll.root), s.target.set(...n.p), s.tyaw = +n.y || 0, s.speed = +n.s || 0, s.f = +n.f || 0, s.k = n.k ?? 0, s.fx = String(a.x || "").slice(0, 40), false) ;
-    n.e && n.e.i !== s.e && (s.e = n.e.i, ["wave", "jump", "bow", "spin", "happy"].includes(n.e.k) && s.doll.emote(n.e.k));
+    n.e && n.e.i !== s.e && (s.e = n.e.i, playTalk(s.doll, n.e.k));
+    s.g = cleanTrip(n.g), s.cid = /^[a-z0-9]{12}$/.test(n.i) ? n.i : "", s.q = Math.min(1e6, Math.max(0, Math.floor(+n.q || 0)));
   }
   for (let [t, n] of remotes) e.has(t) || (scene.remove(n.doll.root), n.doll.dispose(), n.horse && scene.remove(n.horse.root), remotes.delete(t), started && sys(`👋 ${n.name} 님이 떠났어요`));
   updateCount();
 }
 function updateRemotes(i) {
   for (let t of remotes.values()) {
-    t.pos.distanceTo(t.target) > 15 ? t.pos.copy(t.target) : t.pos.lerp(t.target, Math.min(1, i * 8));
+    placeRemote(t) || (t.pos.distanceTo(t.target) > 15 ? t.pos.copy(t.target) : t.pos.lerp(t.target, Math.min(1, i * 8)));
     let s = t.tyaw - t.yaw;
     s = Math.atan2(Math.sin(s), Math.cos(s)), t.yaw += s * Math.min(1, i * 8);
     let r = me && Math.hypot(t.pos.x - me.pos.x, t.pos.z - me.pos.z) > (XR_LITE ? 70 : 170);
     if (t.doll.root.visible = !r, t.horse && (t.horse.root.visible = !r), r) continue;
     let o = !!(t.f & 4),
       a = RIDE_KINDS[t.k] || "horse";
-    t.horse && (!o || t.horse.kind !== a) && (scene.remove(t.horse.root), t.horse = null), o && !t.horse && (t.horse = makeRide(a), t.horse.kind = a, scene.add(t.horse.root), brighten(t.horse.root)), t.doll.root.position.set(t.pos.x, t.pos.y + (o ? RIDE_INFO[a].seat : 0), t.pos.z), t.doll.root.scale.setScalar(fxScale(t.fx || "")), t.doll.root.rotation.y = t.yaw, t.doll.sitting = o || !!(t.f & 8), t.horse && (t.horse.flying = !!(t.f & 1)), t.doll.root.rotation.x = t.f & 16 ? -1.05 : t.f & 64 && !o ? 1.2 : 0, t.doll.root.rotation.order = "YXZ", tE(t.doll).visible = !!(t.f & 32), t.doll.update(i, o ? 0 : t.speed, !!(t.f & 1), !!(t.f & 2)), t.horse && (t.horse.root.position.copy(t.pos), t.horse.root.rotation.y = t.yaw, animateRide(t.horse, t.horse.kind, i, t.speed));
+    t.horse && (!o || t.horse.kind !== a) && (scene.remove(t.horse.root), t.horse = null), o && !t.horse && (t.horse = makeRide(a), t.horse.kind = a, scene.add(t.horse.root), brighten(t.horse.root)), t.doll.root.position.set(t.pos.x, t.pos.y + (o ? RIDE_INFO[a].seat : t.g?.[0] === "m" ? 0.3 : 0), t.pos.z), t.doll.root.scale.setScalar(fxScale(t.fx || "")), t.doll.root.rotation.y = t.yaw, t.doll.sitting = o || !!(t.f & 8), t.horse && (t.horse.flying = !!(t.f & 1)), t.doll.root.rotation.x = t.f & 16 ? -1.05 : t.f & 64 && !o ? 1.2 : 0, t.doll.root.rotation.order = "YXZ", tE(t.doll).visible = !!(t.f & 32), t.doll.update(i, o ? 0 : t.speed, !!(t.f & 1), !!(t.f & 2)), t.horse && (t.horse.root.position.copy(t.pos), t.horse.root.rotation.y = t.yaw, animateRide(t.horse, t.horse.kind, i, t.speed));
   }
   let e = Math.max(0, KM.length - remotes.size);
   people.filter(t => t.kind === "bot").forEach((t, n) => {
@@ -2610,7 +2600,7 @@ function lobbyStep(i) {
   document.querySelectorAll(".lstep").forEach(e => e.classList.toggle("show", +e.dataset.step === i)), document.querySelectorAll(".steps span").forEach(e => e.classList.toggle("on", +e.dataset.s === i)), $("#lobby").dataset.step = i;
 }
 $("#next1").onclick = () => {
-  myName = ($("#name").value.trim() || zx).slice(0, 12), store.set("name", myName), lobbyStep(2), rebuildLobbyDoll();
+  myName = niceName($("#name").value.trim() || zx), store.set("name", myName), lobbyStep(2), rebuildLobbyDoll();
 };
 $("#next2").onclick = () => lobbyStep(3);
 $("#next3").onclick = () => {
@@ -2669,12 +2659,15 @@ function frame() {
   let e = heightAt(cr.x, cr.z),
     t = started && !extras.room && cr.y > -60 && cr.y < 300 && e < -0.6 && cr.y < waveHeight(cr.x, cr.z, elapsed, -e) - 0.03;
   if (extras.update(i, elapsed, cr, started && me ? me.pos : null, t, !!me?.dive, XR_LITE ? 55 : 140, quiz.open), t !== $M && ($M = t, $("#uw").classList.toggle("on", t), t && tone(180, 0.25, "sine", 0.05)), XR_ON && renderer.xr.isPresenting && xrInput(i), started && me) {
-    if (updateMe(i, elapsed), tA(i), iA(i), updateNpcs(i), updateRemotes(i), !window.__camOverride && !(XR_ON && renderer.xr.isPresenting) && (cine ? cineCam(i) : updateCamera(i)), updateLaunch(i), fx -= i, fx < 0 && (fx = 0.12, updateInteract(), checkPlaces()), extras.room ? $("#guide").classList.remove("show") : updateGuide(), updateMagnet(i), updateStudy(i), drawMinimap(i), net.send({
+    if (updateTransit(i), updateSocial(i), updateMe(i, elapsed), tA(i), iA(i), updateNpcs(i), updateRemotes(i), !window.__camOverride && !(XR_ON && renderer.xr.isPresenting) && (cine ? cineCam(i) : updateCamera(i)), updateLaunch(i), fx -= i, fx < 0 && (fx = 0.12, updateInteract(), checkPlaces()), extras.room ? $("#guide").classList.remove("show") : updateGuide(), updateMagnet(i), updateStudy(i), drawMinimap(i), net.send({
       p: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)],
       y: +me.yaw.toFixed(2),
       s: +me.speed.toFixed(1),
       f: flagBits(),
-      k: riding ? RIDE_KINDS.indexOf(riding.kind || "horse") : -1
+      k: riding ? RIDE_KINDS.indexOf(riding.kind || "horse") : -1,
+      g: tripState(),
+      i: cid,
+      q: study.score
     }), net.flush(), Fa && settings.music) {
       let s = Math.max(0, 1 - Math.max(0, heightAt(me.pos.x, me.pos.z) - 1) / 12);
       Fa.gain.value = extras.room ? 0.012 : t ? 0.06 : 0.05 + 0.15 * s;
@@ -3288,7 +3281,7 @@ function xrDrawWin() {
   }), s());
   i.tex.needsUpdate = true;
 }
-var XR_MENU = [["study", "📚", "공부"], ["map", "🗺", "지도"], ["book", "📒", "수첩"], ["bag", "🎒", "가방"], ["sound", "🔊", "소리"], ["emote", "😊", "표정"], ["settings", "⚙️", "설정"]];
+var XR_MENU = [["study", "📚", "공부"], ["map", "🗺", "지도"], ["book", "📒", "수첩"], ["bag", "🎒", "가방"], ["rank", "🏆", "순위"], ["emote", "😊", "소통"], ["sound", "🔊", "소리"], ["settings", "⚙️", "설정"]];
 function xrDrawMenu() {
   let i = xr.menu,
     e = i.g,
@@ -3419,6 +3412,7 @@ function xrArc(i) {
   return i.arc.material.color.set(a ? 8246268 : 16739179), a ? r : null;
 }
 function xrTeleport(i) {
+  if (me.trip) return;
   me.seat && standUp();
   {
     let e = riding ? RIDE_INFO[riding.kind || "horse"] : null;
@@ -3443,7 +3437,8 @@ function xrInput(i) {
       },
       a = n.axes[2] ?? n.axes[0] ?? 0,
       l = n.axes[3] ?? n.axes[1] ?? 0;
-    l < -0.6 ? (t.aiming = true, t.target = xrArc(t), t.arc.visible = true) : t.aiming && l > -0.3 && (t.aiming = false, t.arc.visible = false, t.target && xrTeleport(t.target), t.target = null), s === "right" && (Math.abs(a) > 0.7 && !t.aiming ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false));
+    me.tripDown = !!me.trip && r(1);
+    me.trip ? (t.aiming = false, t.arc.visible = false, Math.abs(l) > 0.25 && (stick.dy = l), s === "right" && (Math.abs(a) > 0.7 ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false))) : l < -0.6 ? (t.aiming = true, t.target = xrArc(t), t.arc.visible = true) : t.aiming && l > -0.3 && (t.aiming = false, t.arc.visible = false, t.target && xrTeleport(t.target), t.target = null), s === "right" && (Math.abs(a) > 0.7 && !t.aiming ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false));
     let c = t.aiming ? null : xrPick(t);
     for (let f of [xr.win, xr.menu]) f._by === t.i && (f.hover = -1, f._by = -1);
     if (c && c.bi >= 0 && (c.P.hover = c.bi, c.P._by = t.i), o("trig", r(0)) && (c && c.bi >= 0 ? (tone(900, 0.04), c.P.buttons[c.bi].fn(), c.P.key = "", xr.menu.key = "") : !c && s === "right" && (talk.open ? talkNext() : me.seat && !inter.cur ? standUp() : useNearest())), t.aiming) t.laser.visible = false, t.dot.visible = false;else {

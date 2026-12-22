@@ -2062,6 +2062,7 @@ function yM(i, e) {
     g = [],
     y = 80;
   function v(oe, z, xe, Se, Ge = true, ue = 230) {
+    xe = xe.filter(q => !transitClear(q.x, q.z, Ge));
     if (!xe.length) return null;
     let Xe = /* @__PURE__ */new Map();
     for (let ht of xe) {
@@ -2403,7 +2404,7 @@ function yM(i, e) {
     }
   }
   return {
-    trees: x,
+    trees: x.filter(q => !transitClear(q.x, q.z, true)),
     groups: g,
     cull: Te,
     count: {
@@ -7285,7 +7286,7 @@ function createDoll(i, e, t = "me") {
         _.mood !== M && (_.mood = M, p.material.map = zM(i.skin, M));
       },
       emote(M) {
-        _.emote = M, _.emoteT = M === "jump" ? 0.9 : 2.2, (M === "wave" || M === "happy") && w.face("happy"), M === "wink" && w.face("wink");
+        _.emote = M, _.emoteT = M === "jump" ? 0.9 : M === "dance" ? 4 : 2.2, (M === "wave" || M === "happy" || M === "clap" || M === "dance" || M === "heart") && w.face("happy"), M === "wink" && w.face("wink");
       },
       update(M, S, I, P) {
         _.speed += (S - _.speed) * Math.min(1, M * 8);
@@ -7303,7 +7304,7 @@ function createDoll(i, e, t = "me") {
         })), P && (b = Math.sin(N * 2) * 0.05, R = 0.25, F = 0, f[0].rotation.x = Math.sin(N * 5) * 1.4 - 1.2, f[1].rotation.x = -Math.sin(N * 5) * 1.4 - 1.2), I && !P ? (f[0].rotation.z = -0.6, f[1].rotation.z = 0.6) : f[0].rotation.z = f[1].rotation.z = 0, d.rotation.z = Math.sin(_.phase * 0.5) * 0.03 * $$ + Math.sin(N * 0.9 + _.phase) * 0.02, _.emoteT > 0) {
           _.emoteT -= M;
           let ne = _.emoteT;
-          _.emote === "wave" && (f[1].rotation.z = 2.4 + Math.sin(ne * 16) * 0.4, f[1].rotation.x = 0), _.emote === "happy" && (b += Math.sin(ne * 14) * 0.15, f[0].rotation.z = -2.2, f[1].rotation.z = 2.2), _.emote === "jump" && (F += Math.sin((0.9 - ne) / 0.9 * Math.PI) * 0.6), _.emote === "bow" && (R = 0.5 * Math.sin(Math.min(1, (2.2 - ne) / 0.4) * Math.PI / 2) * (ne > 0.5 ? 1 : ne / 0.5)), _.emote === "spin" && (s.rotation.y = (2.2 - ne) * 6), _.emoteT <= 0 && (_.emote = null, s.rotation.y = 0, w.face("smile"));
+          _.emote === "wave" && (f[1].rotation.z = 2.4 + Math.sin(ne * 16) * 0.4, f[1].rotation.x = 0), _.emote === "happy" && (b += Math.sin(ne * 14) * 0.15, f[0].rotation.z = -2.2, f[1].rotation.z = 2.2), _.emote === "jump" && (F += Math.sin((0.9 - ne) / 0.9 * Math.PI) * 0.6), _.emote === "bow" && (R = 0.5 * Math.sin(Math.min(1, (2.2 - ne) / 0.4) * Math.PI / 2) * (ne > 0.5 ? 1 : ne / 0.5)), _.emote === "spin" && (s.rotation.y = (2.2 - ne) * 6), _.emote === "clap" && (f[0].rotation.x = f[1].rotation.x = -1.5, f[0].rotation.z = 0.35 + Math.sin(ne * 22) * 0.3, f[1].rotation.z = -0.35 - Math.sin(ne * 22) * 0.3), _.emote === "dance" && (b += Math.sin(ne * 9) * 0.22, s.rotation.y = Math.sin(ne * 4.5) * 0.7, F += Math.abs(Math.sin(ne * 9)) * 0.12, f[0].rotation.z = -1.4 + Math.sin(ne * 9) * 0.9, f[1].rotation.z = 1.4 + Math.sin(ne * 9) * 0.9), _.emote === "heart" && (f[0].rotation.z = -2.75, f[1].rotation.z = 2.75, b += Math.sin(ne * 5) * 0.08), _.emoteT <= 0 && (_.emote = null, s.rotation.y = 0, w.face("smile"));
         }
         s.rotation.z = b, s.rotation.x = R, s.position.y = F;
         let U = 1 + Math.sin(N * 2 + _.phase) * 0.01;
@@ -7709,7 +7710,7 @@ function UM({
                   mode: "online",
                   room: v
                 }), S();
-              } else Ie.t === "up" ? (y.set(Ie.peer, j(Ie)), S()) : Ie.t === "left" && (y.delete(Ie.peer), S());
+              } else Ie.t === "lb" ? setBoard(Ie.list) : Ie.t === "up" ? (y.set(Ie.peer, j(Ie)), S()) : Ie.t === "left" && (y.delete(Ie.peer), S());
             }, g.onclose = () => {
               ne(false), !(w || !m && !R) && (h(v ? {
                 mode: "reconnecting",

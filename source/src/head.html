@@ -120,7 +120,7 @@ input[type=range]{width:100%;accent-color:#ffb938}
 #hud .top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}
 .pill{pointer-events:auto;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap;flex:0 0 auto}
 .tbtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:62vw}
-#missionBar{position:fixed;left:12px;top:62px;z-index:11;display:flex;flex-direction:column;gap:5px;pointer-events:auto;cursor:pointer;padding:8px;border-radius:14px;background:rgba(14,20,38,.78);border:2px solid #d9b45a88;box-shadow:0 6px 18px #0005}
+#leftCol{position:fixed;left:12px;top:62px;z-index:11;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:196px;pointer-events:none}#missionBar{display:flex;flex-direction:column;gap:5px;pointer-events:auto;cursor:pointer;padding:8px;border-radius:14px;background:rgba(14,20,38,.78);border:2px solid #d9b45a88;box-shadow:0 6px 18px #0005}
 #missionBar .mtitle{font-size:12px;color:#ffd86b;letter-spacing:1px;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
 #missionBar .mbTog{font-family:inherit;font-size:12px;width:26px;height:22px;border-radius:7px;border:1.5px solid #d9b45a;background:#2a3456;color:#ffd86b;cursor:pointer;padding:0}
 #missionBar.closed{padding:6px 8px}
@@ -129,7 +129,7 @@ input[type=range]{width:100%;accent-color:#ffb938}
 #missionBar .mi.done{color:#2a1d08;background:linear-gradient(180deg,#bff2cf,#6fd08f)}
 #missionBar .mi.done i{background:#2fbf71;color:#fff}
 #missionBar .mi.cur{outline:2px solid #ffd86b}
-@media (max-width:700px){#missionBar{transform:scale(.8);transform-origin:top left}}
+@media (max-width:700px){#leftCol{transform:scale(.8);transform-origin:top left}}
 #minimap{position:fixed;top:108px;right:12px;width:190px;height:190px;border-radius:50%;z-index:11;pointer-events:auto;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);border:4px solid #fff8ea;background:#7cc6e8}
 #mmNext{position:fixed;top:306px;right:12px;width:198px;text-align:center;z-index:11;font-size:13px;padding:5px 8px;border-radius:12px;background:rgba(255,250,236,.95);color:#5a3a1c;border:2px solid #e0a050;pointer-events:none}
 #diveBtn{display:none;position:fixed;right:106px;bottom:96px;width:74px;height:74px;border-radius:50%;z-index:12;pointer-events:auto;font-size:14px;font-weight:700;background:rgba(220,244,255,.9);border:3px solid #3a8fd8;color:#14507a}
@@ -197,11 +197,6 @@ body.onmoon .pc-stamp{display:none}body.onmoon #minimap,body.onmoon #mmNext{disp
 #poi{position:absolute;top:70px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:999px;font-weight:700;font-size:17px;opacity:0}
 #poi.show{animation:poi 3.2s ease forwards}
 @keyframes poi{0%{opacity:0;transform:translate(-50%,-8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
-#log{position:absolute;left:12px;bottom:58px;display:flex;flex-direction:column;gap:4px;max-width:min(420px,80vw)}
-#log .line{font-size:13px;padding:5px 10px;border-radius:8px;background:rgba(20,24,32,.45);width:fit-content;transition:opacity 1s}
-#log .line b{color:#fcd9a8}#log .line b.bot{color:#9bd8ff}
-#log .line.sys{color:rgba(255,255,255,.8)}
-#log .line.old{opacity:.35}
 .keys{position:absolute;right:12px;bottom:14px;padding:8px 12px;border-radius:12px;font-size:12px;display:flex;gap:10px;align-items:center}
 kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);margin-right:3px}
 #volPanel{position:absolute;top:58px;right:12px;width:300px;padding:12px 14px;display:none;flex-direction:column;gap:10px;pointer-events:auto;z-index:30;color:#fff;font-size:15px}
@@ -214,9 +209,15 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
 #volMute{font-family:inherit;font-size:16px;padding:9px;border-radius:12px;border:2px solid #e8806e;background:#e8806e;color:#fff;cursor:pointer}
 #volMute.on{background:#2fbf71;border-color:#2fbf71}
 #volPanel small{color:#cfd8f5;font-size:12px}
-#emotes{position:absolute;top:58px;right:12px;padding:10px;display:none;gap:6px;pointer-events:auto}
+#emotes{position:absolute;top:58px;right:12px;padding:12px;display:none;flex-direction:column;gap:9px;pointer-events:auto;width:min(440px,94vw);z-index:14;background:rgba(14,20,38,.92)}
 #emotes.show{display:flex}
-#emotes button{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px}
+#emotes button{font-family:inherit;padding:9px 8px;border-radius:12px;background:#26304f;color:#fff;font-size:14px;border:1.5px solid #ffffff22;cursor:pointer}#emotes button:hover{background:#3a4a7a;border-color:#ffd86b}
+.tkt{display:flex;gap:6px}.tkt button{flex:1}#emotes .tkt button.on{background:#ffb938;color:#2a1d08}
+.tkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:min(46vh,340px);overflow:auto}.tkg.icon{grid-template-columns:repeat(6,1fr)}#emotes .tkg.icon button{font-size:28px;padding:6px 0}.tkg.move{grid-template-columns:repeat(4,1fr)}#emotes .tkg.say button{background:#fff;color:#26304f;font-size:13.5px;border-radius:16px}#emotes .tkg.say button:hover{background:#ffe9b0}
+body:has(#balBar.show) #prompt{display:none}#lbBar{pointer-events:auto;border-radius:14px;background:rgba(14,20,38,.82);border:2px solid #ffd23a;box-shadow:0 6px 18px #0005;overflow:hidden}
+.lbh{width:100%;font-family:inherit;display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff;font-size:12.5px;cursor:pointer}.lbh b{color:#ffd86b;font-weight:400;font-size:13.5px}.lbh span{flex:1;text-align:right;color:#cfd8f5;white-space:nowrap}.lbh i{font-style:normal;width:22px;height:20px;border-radius:6px;background:#2a3456;border:1.5px solid #d9b45a;color:#ffd86b;display:grid;place-items:center;font-size:11px}
+.lbl{padding:0 8px 8px;display:flex;flex-direction:column;gap:3px}.lbl p,.lbl small{margin:2px 4px;font-size:11px;color:#aab6dc;word-break:keep-all;line-height:1.4}.lbr{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:9px;background:#1d2640;color:#e8edff;font-size:12.5px}.lbr i{font-style:normal;width:20px;text-align:center;color:#ffd86b}.lbr b{flex:1;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbr.me{background:#7b4fd0}
+#balBar{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:12;display:none;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;padding:10px 14px;border-radius:16px;background:rgba(14,20,38,.86);border:2px solid #ff9fc0;width:max-content;max-width:94vw}#balBar.show{display:flex}.bh{color:#ffe9b0;font-size:14px}.br{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#balBar button{font-family:inherit;font-size:14px;padding:9px 13px;border-radius:11px;background:#2a3a66;border:2px solid #7f9bff66;color:#fff;cursor:pointer}#balBar button:hover{filter:brightness(1.2)}#balBar button.on{background:#ff7a1a;border-color:#ffd37a}
 .modal{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(10,12,16,.35)}
 .modal.show{display:grid}
 .card{width:min(620px,94vw);padding:26px;text-align:center}
@@ -236,7 +237,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
 #btnBook b{color:#ffd37a;margin-left:2px}
 #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.2s}
 #prompt.show{opacity:1;transform:translateX(-50%);pointer-events:auto;cursor:pointer}
-#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;z-index:40;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;z-index:40;pointer-events:none;width:max-content;max-width:min(560px,88vw);text-align:center;border-radius:20px;word-break:keep-all}
 #toast.big{font-size:19px;padding:14px 26px;background:rgba(255,138,16,.85);border-color:#ffd37a}
 #toast.show{animation:poi 3.4s ease forwards}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
@@ -386,6 +387,8 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
 #quiz .card{width:min(780px,96vw);max-height:96vh;overflow:auto;padding:12px 18px}#quiz .qhead{margin-bottom:2px}#quiz .qhead .face{font-size:26px}#quiz .qhead b{font-size:16px}#quiz .qhead small{font-size:11px}#quizTopic{font-size:11px;padding:1px 8px}#quizQ{font-size:16px;margin:4px 0 8px}#quizOpts{grid-template-columns:1fr 1fr;gap:6px}#quizOpts button{font-size:14px;padding:8px 12px}#quizFeed{min-height:0;margin-top:6px;font-size:13px}#quizFeed b{font-size:14px}#quiz .qfoot{margin-top:4px}
 #study .card{padding:12px 16px}#study h3{display:none}.scard{padding:8px 4px}.scard i{font-size:26px}
 .sp-top{padding:5px 12px;font-size:12px}#spCard{top:12px;right:8px;width:250px;max-height:calc(100vh - 122px);padding:10px 13px;bottom:auto}#spCard h3{font-size:17px;margin-bottom:4px}#spCard p,#spCard li{font-size:12px;line-height:1.45;margin-bottom:3px}.stab{font-size:11.5px;padding:6px 8px;margin-bottom:5px;gap:2px 6px}.sp-bot{bottom:6px;gap:5px}#spPlanets{padding:3px 8px}#spPlanets i{font-size:18px}#spPlanets button{font-size:11px;padding:3px 7px}.sbtn{font-size:12px;padding:6px 10px}.spd b{font-size:12px;min-width:86px}}
+@media (max-width:560px){#leftCol{top:172px}#balBar{bottom:322px}#balBar button{font-size:13px;padding:8px 10px}}
+@media (max-height:560px){#balBar{bottom:14px}#balBar button{font-size:12.5px;padding:7px 10px}.lbl{max-height:44vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -461,7 +464,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
       <button class="pill glass" id="btnBook">📒 수첩</button>
       <button class="pill glass" id="btnBag">🎒 가방 <span id="ptsBadge">🪙 0</span></button>
       <button class="pill glass" id="btnMusic">🎵 음악</button>
-      <button class="pill glass" id="btnEmote">🙂 표정</button>
+      <button class="pill glass" id="btnEmote">😊 소통</button>
       <button class="pill glass" id="btnSet">⚙️ 설정</button>
       <button class="pill glass" id="btnHelp">❓ 도움말</button>
     </div>
@@ -473,12 +476,11 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
     <button id="volMute">🔇 음소거</button>
     <small>효과음에는 파도·발소리·버튼 소리가 들어 있어요 · N 키: 음소거</small>
   </div>
-  <div id="emotes" class="glass">
-    <button data-emote="wave">👋 인사</button><button data-emote="jump">🦘 깡충</button><button data-emote="bow">🙇 꾸벅</button><button data-emote="spin">🌀 빙글</button><button data-emote="happy">😆 신나</button>
-  </div>
+  <div id="emotes" class="glass"></div>
   <div id="prompt" class="glass"></div>
   <div id="guide"><svg id="guideArrow" viewBox="0 0 64 64"><path d="M32 4 L56 40 L40 40 L40 60 L24 60 L24 40 L8 40 Z" fill="#ffd23a" stroke="#7a4a00" stroke-width="4" stroke-linejoin="round"/></svg><div id="guideText"></div></div>
-  <div id="missionBar"></div>
+  <div id="leftCol"><div id="lbBar"></div><div id="missionBar"></div></div>
+  <div id="balBar"></div>
   <button id="studyBar"><b></b><span><i></i></span><small></small></button>
   <div id="fxBar"></div>
   <canvas id="minimap" width="380" height="380" title="눌러서 큰 지도"></canvas><div id="mmNext"></div>
@@ -487,8 +489,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
   <div id="tguide" class="glass"><span id="tguideArrow">⬆</span><span>🧲</span><span id="tguideText"></span></div>
   <div id="air" class="glass"><span>🫧 숨</span><div class="bar"><i id="airBar"></i></div></div>
   <div id="cross"></div>
-  <div id="log"></div>
-  <div class="keys glass"><span><kbd>WASD</kbd>걷기</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프 (두 번=더블)</span><span><kbd>E</kbd>말 걸기</span><span><kbd>C</kbd>잠수</span><span><kbd>R</kbd>내 탈것</span><span><kbd>T</kbd>공부</span><span><kbd>M</kbd>지도</span><span><kbd>B</kbd>수첩</span><span><kbd>I</kbd>가방</span><span><kbd>N</kbd>음소거</span><span><kbd>1~5</kbd>표정</span></div>
+  <div class="keys glass"><span><kbd>WASD</kbd>걷기</span><span><kbd>Shift</kbd>달리기</span><span><kbd>Space</kbd>점프 (두 번=더블)</span><span><kbd>E</kbd>말 걸기</span><span><kbd>C</kbd>잠수</span><span><kbd>R</kbd>내 탈것</span><span><kbd>T</kbd>공부</span><span><kbd>M</kbd>지도</span><span><kbd>B</kbd>수첩</span><span><kbd>I</kbd>가방</span><span><kbd>N</kbd>음소거</span><span><kbd>Q</kbd>소통</span></div>
 </div>
 
 <div class="modal" id="help"><div class="card glass">
@@ -501,7 +502,7 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
     <div class="kg"><div class="k"><kbd>M</kbd></div><b>지도</b><small>명소를 누르면 바로 가요</small></div>
     <div class="kg"><div class="k"><kbd>B</kbd></div><b>스탬프 수첩</b><small>미션 7개 모으기</small></div>
     <div class="kg"><div class="k"><kbd>T</kbd></div><b>📚 공부</b><small>문제 풀고 탈것·효과 얻기</small></div>
-    <div class="kg"><div class="k"><kbd>1</kbd>~<kbd>5</kbd></div><b>표정·인사</b><small>인사 · 깡충 · 꾸벅…</small></div>
+    <div class="kg"><div class="k"><kbd>1</kbd>~<kbd>5</kbd></div><b>몸짓</b><small>인사 · 깡충 · 꾸벅… (Q: 말풍선·이모티콘)</small></div>
     <div class="kg"><div class="k"><kbd>V</kbd></div><b>시점</b><small>1인칭 ↔ 3인칭</small></div>
     <div class="kg"><div class="k"><kbd>C</kbd></div><b>잠수</b><small>바다에서 · Space 위로, X 아래로</small></div>
     <div class="kg"><div class="k">👨‍🏫</div><b>종합 퀴즈</b><small>이주성 선생님을 만나 🪙 벌기</small></div>
@@ -510,6 +511,8 @@ kbd{font-family:inherit;font-size:11px;font-weight:700;padding:2px 7px;border-ra
     <div class="kg"><div class="k">🗝</div><b>보물 상자</b><small>퀴즈를 맞히면 열려요</small></div>
     <div class="kg"><div class="k">🕳</div><b>바닷속 동굴</b><small>보라 부표 아래 · 끝에 수호 동물</small></div>
     <div class="kg"><div class="k"><kbd>R</kbd></div><b>내 탈것</b><small>얻은 탈것 부르기 (1~3일 동안)</small></div>
+    <div class="kg"><div class="k">🚝</div><b>감귤 모노레일</b><small>역 앞에서 E → 열차가 오면 저절로 타요</small></div>
+    <div class="kg"><div class="k">🎈</div><b>열기구</b><small>5명까지 함께 · F 자동 · G 수동 운전</small></div>
     <div class="kg"><div class="k">🚀</div><b>우주 발사장</b><small>수학 도전 탑 5단계 → 태양계 여행</small></div>
   </div>
   <button class="btn" id="helpOk">알겠어요</button>

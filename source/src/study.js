@@ -110,7 +110,7 @@ function recordAnswer(q, ok) {
   let extra = '';
   if (ok) {
     if (wi >= 0) { study.wrong.splice(wi, 1); extra += ` · 📕 오답 노트에서 지웠어요! 🪙 +${addCoins(5)}`; }
-    study.total++; study.today++;
+    study.total++; study.today++; study.score = (study.score || 0) + coinFor(q);
     if (q.s === '수학' && q.lv >= study.mlv) { study.mDown = 0; if (++study.mUp >= 4 && study.mlv < 4) { study.mlv++; study.mUp = 0; extra += ` · 📈 수학 난이도가 「${LV_NAME[study.mlv]}」 단계로 올라갔어요`; } }
     const g = Math.floor(study.today / 10); if (g > study.goals) { study.goals = g; extra += ' · ' + dailyGift(g); }
     if (study.total % 5 === 0) extra += ' · 🎁 공부 선물: ' + studyGift();
@@ -241,7 +241,7 @@ const XR_EXTRA = {
     close();
   },
 };
-const xrExtraKey = () => [study.today, study.tower, study.towerN, study.towerMax, study.wrong.length, quiz.hint, xr?.shopDays, typeof space !== 'undefined' && space.on ? space.key() : ''].join(',');
+const xrExtraKey = () => [talkTab, study.score, remotes.size, me?.trip?.k, me?.trip?.k === "bal" ? BAL.list[me.trip.id].mode + "" + BAL.list[me.trip.id].n : "", study.today, study.tower, study.towerN, study.towerMax, study.wrong.length, quiz.hint, xr?.shopDays, typeof space !== 'undefined' && space.on ? space.key() : ''].join(',');
 XR_EXTRA.quiz = (P, g, close) => {
   const q = quiz.q, c = quiz.ctx, done = quiz.picked >= 0, big = q.q.length <= 58;
   xrBg(P, ''); g.fillStyle = '#ffd86b'; g.font = '36px Jua, sans-serif'; g.fillText(`${c.face} ${c.title}`, 40, 26); g.fillStyle = '#c9b6ff'; g.font = '25px Jua, sans-serif';

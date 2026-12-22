@@ -58,6 +58,7 @@ export class Hub extends DurableObject {
 }
 function clean(s) {
   if (!s || typeof s !== 'object') return {};
+  delete s.c; // 채팅은 주고받지 않는다
   const txt = JSON.stringify(s);
   return txt.length > MAX_STATE ? {} : s;
 }

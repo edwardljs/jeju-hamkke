@@ -3034,7 +3034,7 @@ function setupXR() {
     xr.sessionOn = true, c.textContent = "🥽 VR 나가기", closeModals(), $("#emotes").classList.remove("show"), xr.saved = {
       quality: settings.quality,
       shadows: settings.shadows
-    }, settings.quality = XR_LITE ? "vr" : "low", settings.shadows = false, Q = QUALITY[settings.quality], renderer.shadowMap.enabled = false, sky.setShadow(Q.shadow, Q.range, false), groundU.uDetail.value = 0, xr.yaw = (me ? me.yaw : 0) + Math.PI, i.add(camera), camera.position.set(0, 0, 0), camera.rotation.set(0, 0, 0), camera.add(e.m), space.on && (e.m.visible = false, spaceFace(), setTimeout(() => xrOpen("space"), 300)), document.exitPointerLock?.(), xrSay("🥽 스틱을 앞으로 밀었다 놓으면 순간이동 · 왼손 메뉴는 오른손 레이저로 눌러요");
+    }, settings.quality = XR_LITE ? "vr" : "low", settings.shadows = false, Q = QUALITY[settings.quality], renderer.shadowMap.enabled = false, sky.setShadow(Q.shadow, Q.range, false), groundU.uDetail.value = 0, xr.yaw = (me ? me.yaw : 0) + Math.PI, i.add(camera), camera.position.set(0, 0, 0), camera.rotation.set(0, 0, 0), camera.add(e.m), space.on && (e.m.visible = false, spaceFace(), setTimeout(() => xrOpen("space"), 300)), document.exitPointerLock?.(), xrSay("🥽 스틱을 앞으로 밀었다 놓으면 순간이동, 탈것을 타면 운전 · 왼손 메뉴는 오른손 레이저로 눌러요");
   }), renderer.xr.addEventListener("sessionend", () => {
     xr.sessionOn = false, c.textContent = "🥽 VR 모드로 하기", camera.remove(e.m), camera.remove(e.m), (space.on ? space.sc : scene).add(camera);
     for (let u of a) u.dot.visible = false, u.arc.visible = false;
@@ -3422,7 +3422,9 @@ function xrTeleport(i) {
 }
 function xrInput(i) {
   if (!started || !me || !xr) return;
-  stick.dx = stick.dy = 0, keys.delete("ShiftLeft");
+  stick.dx = stick.dy = 0, keys.delete("ShiftLeft"), keys.delete("KeyX"), me.tripDown = false;
+  // 탈것을 타면 스틱은 순간이동이 아니라 운전: 밀면 보는 쪽으로, 끝까지 밀면 빠르게
+  let drive = !!riding && !me.trip && !me.seat;
   for (let t of xr.ctrls) {
     let n = zA(t);
     if (!n) {
@@ -3437,11 +3439,12 @@ function xrInput(i) {
       },
       a = n.axes[2] ?? n.axes[0] ?? 0,
       l = n.axes[3] ?? n.axes[1] ?? 0;
-    me.tripDown = !!me.trip && r(1);
-    me.trip ? (t.aiming = false, t.arc.visible = false, Math.abs(l) > 0.25 && (stick.dy = l), s === "right" && (Math.abs(a) > 0.7 ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false))) : l < -0.6 ? (t.aiming = true, t.target = xrArc(t), t.arc.visible = true) : t.aiming && l > -0.3 && (t.aiming = false, t.arc.visible = false, t.target && xrTeleport(t.target), t.target = null), s === "right" && (Math.abs(a) > 0.7 && !t.aiming ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false));
+    me.trip && r(1) && (me.tripDown = true);
+    drive && (Math.abs(l) > 0.2 && Math.abs(l) > Math.abs(stick.dy) && (stick.dy = l), s === "left" && Math.abs(a) > 0.25 && (stick.dx = a), Math.hypot(stick.dx, stick.dy) > 0.85 && keys.add("ShiftLeft"), r(1) && RIDE_INFO[riding.kind || "horse"].fly && keys.add("KeyX"), t.aiming = false, t.target = null, t.arc.visible = false);
+    drive ? 0 : me.trip ? (t.aiming = false, t.arc.visible = false, Math.abs(l) > 0.25 && (stick.dy = l), s === "right" && (Math.abs(a) > 0.7 ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false))) : l < -0.6 ? (t.aiming = true, t.target = xrArc(t), t.arc.visible = true) : t.aiming && l > -0.3 && (t.aiming = false, t.arc.visible = false, t.target && xrTeleport(t.target), t.target = null), s === "right" && (Math.abs(a) > 0.7 && !t.aiming ? xr.turnLatch || (xr.turnLatch = true, xr.yaw -= Math.sign(a) * xr.snap) : Math.abs(a) < 0.3 && (xr.turnLatch = false));
     let c = t.aiming ? null : xrPick(t);
     for (let f of [xr.win, xr.menu]) f._by === t.i && (f.hover = -1, f._by = -1);
-    if (c && c.bi >= 0 && (c.P.hover = c.bi, c.P._by = t.i), o("trig", r(0)) && (c && c.bi >= 0 ? (tone(900, 0.04), c.P.buttons[c.bi].fn(), c.P.key = "", xr.menu.key = "") : !c && s === "right" && (talk.open ? talkNext() : me.seat && !inter.cur ? standUp() : useNearest())), t.aiming) t.laser.visible = false, t.dot.visible = false;else {
+    if (c && c.bi >= 0 && (c.P.hover = c.bi, c.P._by = t.i), o("trig", r(0)) && (c && c.bi >= 0 ? (tone(900, 0.04), c.P.buttons[c.bi].fn(), c.P.key = "", xr.menu.key = "") : !c && s === "right" && !(drive && inter.cur?.use === dismount) && (talk.open ? talkNext() : me.seat && !inter.cur ? standUp() : useNearest())), t.aiming) t.laser.visible = false, t.dot.visible = false;else {
       let f = c ? c.dist : NA();
       t.laser.scale.z = f || 5, t.laser.visible = true, f ? (t.dot.visible = true, t.dot.position.copy(_ro).addScaledVector(_rd, f - 0.01), t.dot.scale.setScalar(c ? 1 : Math.min(4, 1 + f * 0.25))) : t.dot.visible = false;
     }
@@ -3452,7 +3455,7 @@ function xrInput(i) {
     o("grip", r(1)) && (me.dive || canDive()) && toggleDive();
   }
   let e = xr.ctrls.find(t => t.aiming && t.target);
-  xr.ring.visible = !!e, e && xr.ring.position.set(e.target.x, e.target.y + 0.05, e.target.z), camera.getWorldDirection(hf), cam.yaw = Math.atan2(hf.x, hf.z) - Math.PI, me.yaw = Math.atan2(hf.x, hf.z);
+  xr.ring.visible = !!e, e && xr.ring.position.set(e.target.x, e.target.y + 0.05, e.target.z), camera.getWorldDirection(hf), cam.yaw = Math.atan2(hf.x, hf.z) - Math.PI, drive ? cam.pitch = me.dive ? Math.asin(mn.clamp(hf.y, -1, 1)) : 0 : me.yaw = Math.atan2(hf.x, hf.z);
 }
 var hf = new Vec3();
 function xrHud(i) {
@@ -3465,7 +3468,7 @@ function xrHud(i) {
     r = [];
   if (!xr.mode) {
     let a = $("#guideText")?.textContent;
-    a && r.push("🧭 " + a), inter.cur && r.push("👉 B·트리거: " + inter.cur.label), me.seat && r.push("🪑 둘러보며 쉬어요 · A·Y: 일어나기"), riding && RIDE_INFO[riding.kind || "horse"].fly && r.push("🐉 가리키고 스틱: 그쪽 하늘로 · B: 내리기"), magnetTarget && bag.abilities.includes("magnet") && r.push(`🧲 ${magnetTarget.label} ${Math.round(Math.hypot(magnetTarget.x - me.pos.x, magnetTarget.z - me.pos.z))}m`), me.dive ? r.push(me.cave ? `🕳 ${me.cave.name} · 가리키고 스틱: 헤엄` : "🤿 잠수 중 · 가리키고 스틱: 헤엄 · A: 위로 · 그립: 물 위로" + (airCap() === 1 / 0 ? "" : ` · 🫧 ${Math.ceil(me.air)}초`)) : canDive() && r.push("🤿 그립(옆 버튼): 잠수하기"), s - lastSay.t < 4500 && lastSay.text && r.push("✨ " + lastSay.text);
+    a && r.push("🧭 " + a), inter.cur && r.push("👉 B·트리거: " + inter.cur.label), me.seat && r.push("🪑 둘러보며 쉬어요 · A·Y: 일어나기"), riding && r.push(RIDE_INFO[riding.kind || "horse"].fly ? "🕹 스틱: 보는 쪽으로 · A: 위로 · 그립: 아래로" : me.dive ? "🕹 스틱: 보는 쪽으로 헤엄 · A: 위로 · 그립: 물 위로" : "🕹 스틱을 밀면 달려요 · 끝까지 밀면 빠르게"), magnetTarget && bag.abilities.includes("magnet") && r.push(`🧲 ${magnetTarget.label} ${Math.round(Math.hypot(magnetTarget.x - me.pos.x, magnetTarget.z - me.pos.z))}m`), me.dive && !riding ? r.push(me.cave ? `🕳 ${me.cave.name} · 가리키고 스틱: 헤엄` : "🤿 잠수 중 · 가리키고 스틱: 헤엄 · A: 위로 · 그립: 물 위로" + (airCap() === 1 / 0 ? "" : ` · 🫧 ${Math.ceil(me.air)}초`)) : canDive() && r.push("🤿 그립(옆 버튼): 잠수하기"), s - lastSay.t < 4500 && lastSay.text && r.push("✨ " + lastSay.text);
   }
   XR_LITE && (xr.fps = (xr.fps || 72) * 0.95 + 1 / Math.max(i, 1e-3) * 0.05, r.push(`⏱ ${Math.round(xr.fps)} fps`));
   let o = r.join("|");
